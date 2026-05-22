@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>e-LEARN Platform – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#2563EB;--blue-dark:#1D4ED8;--blue-light:#DBEAFE;--teal:#0EA5E9;--green:#16A34A;--text:#1E293B;--muted:#64748B;--border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:56px;position:sticky;top:0;z-index:100}
+    .nav-brand{font-weight:700;font-size:1rem;letter-spacing:.04em;text-decoration:none;color:var(--text)}
+    .nav-brand span{color:var(--blue)}
+    .nav-links{display:flex;gap:2rem;align-items:center}
+    .nav-links a{text-decoration:none;font-size:.88rem;font-weight:500;color:var(--muted);transition:color .2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text)}
+    .avatar{width:34px;height:34px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:var(--blue);text-decoration:none}
+    main{flex:1;max-width:900px;width:100%;margin:0 auto;padding:2.2rem 1.5rem 4rem}
+    main h1{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;margin-bottom:1.6rem}
+    .card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem 1.8rem;margin-bottom:1.2rem}
+    .card-title{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:1.1rem}
+    .overall-row{display:flex;align-items:center;gap:1.5rem}
+    .overall-bar-wrap{flex:1}
+    .overall-label{font-size:.9rem;font-weight:500;color:var(--text);margin-bottom:.5rem}
+    .progress-track{background:#E2E8F0;border-radius:100px;height:10px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:100px;background:var(--teal);animation:growBar 1.2s ease forwards}
+    @keyframes growBar{from{width:0}}
+    .overall-sub{font-size:.82rem;color:var(--muted);margin-top:.5rem}
+    .overall-sub strong{color:var(--text)}
+    .overall-pct{font-size:2.6rem;font-weight:700;color:var(--text);line-height:1;text-align:right;min-width:80px}
+    .overall-pct span{display:block;font-size:.78rem;font-weight:400;color:var(--muted);margin-top:.2rem}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+    .ongoing-item{margin-bottom:.9rem}
+    .ongoing-item:last-child{margin-bottom:0}
+    .ongoing-label{display:flex;justify-content:space-between;font-size:.87rem;font-weight:500;color:var(--text);margin-bottom:.4rem}
+    .ongoing-label span{color:var(--muted);font-weight:400}
+    .completed-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+    .badge-completed{background:#F0FDF4;color:var(--green);font-size:.75rem;font-weight:700;padding:.2rem .65rem;border-radius:100px;border:1px solid #BBF7D0}
+    .completed-item{display:flex;align-items:flex-start;gap:.75rem;padding:.55rem 0;border-bottom:1px solid var(--border)}
+    .completed-item:last-child{border-bottom:none}
+    .check-icon{width:26px;height:26px;min-width:26px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:white;font-size:.75rem;margin-top:1px}
+    .completed-info{flex:1}
+    .completed-info .ci-title{font-size:.87rem;font-weight:500;color:var(--text)}
+    .completed-info .ci-link{font-size:.78rem;color:var(--blue);text-decoration:none;display:block}
+    .ci-badge{font-size:.72rem;font-weight:600;padding:.18rem .55rem;border-radius:5px;background:var(--blue-light);color:var(--blue);align-self:center;white-space:nowrap}
+    .ci-badge.finish{background:#FEF9C3;color:#92400E}
+    .next-item{display:flex;align-items:center;justify-content:space-between;padding:.62rem 0;border-bottom:1px solid var(--border);font-size:.88rem;color:var(--text)}
+    .next-item:last-child{border-bottom:none}
+    .btn-go{background:none;border:1.5px solid var(--border);border-radius:6px;padding:.2rem .65rem;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;color:var(--muted);cursor:pointer;letter-spacing:.06em;transition:border-color .2s,color .2s}
+    .btn-go:hover{border-color:var(--blue);color:var(--blue)}
+    footer{text-align:center;padding:1.2rem;font-size:.78rem;color:#94A3B8;border-top:1px solid var(--border);background:var(--white)}
+    footer a{color:#94A3B8;text-decoration:none;margin:0 .3rem}
+    footer a:hover{color:var(--blue)}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html"><span>e-LEARN</span> PLATFORM</a>
+  <div class="nav-links">
+    <a href="catalog.html">My Courses</a>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="catalog.html">Explore</a>
+    <a href="profile.html">Profile</a>
+    <a href="profile.html" class="avatar">JD</a>
+  </div>
+</nav>
+
+<main>
+  <h1>Your Progress Dashboard</h1>
+
+  <div class="card">
+    <div class="card-title">Overall Progress Overview</div>
+    <div class="overall-row">
+      <div class="overall-bar-wrap">
+        <div class="overall-label">Overall Completion</div>
+        <div class="progress-track"><div class="progress-fill" style="width:78%"></div></div>
+        <div class="overall-sub"><strong>Total Courses: 15</strong> &nbsp; Completed: <strong>11.25</strong></div>
+      </div>
+      <div class="overall-pct">78%<span>Completed</span></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Ongoing Courses</div>
+      <div class="ongoing-item">
+        <div class="ongoing-label">Advanced Algorithms <span>(45% Completed)</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:45%"></div></div>
+      </div>
+      <div class="ongoing-item">
+        <div class="ongoing-label">Web Development <span>(60%)</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:60%"></div></div>
+      </div>
+      <div class="ongoing-item">
+        <div class="ongoing-label">Database Management <span>(15%)</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:15%"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="completed-header">
+        <div class="card-title" style="margin-bottom:0">Recently Completed Courses</div>
+        <div class="badge-completed">Completed</div>
+      </div>
+      <div class="completed-item">
+        <div class="check-icon">✓</div>
+        <div class="completed-info">
+          <div class="ci-title">Introduction to Python – Sep 12, 2026</div>
+          <a href="player.html" class="ci-link">Introduction to Python</a>
+        </div>
+        <div class="ci-badge">Badge</div>
+      </div>
+      <div class="completed-item">
+        <div class="check-icon">✓</div>
+        <div class="completed-info">
+          <div class="ci-title">Data Structures – Aug 28, 2026</div>
+          <a href="player.html" class="ci-link">Data Structures</a>
+        </div>
+        <div class="ci-badge">Badge</div>
+      </div>
+      <div class="completed-item">
+        <div class="check-icon">✓</div>
+        <div class="completed-info">
+          <div class="ci-title">Machine Learning Basics – Aug 10, 2026</div>
+          <a href="player.html" class="ci-link">Machine Learning</a>
+        </div>
+        <div class="ci-badge finish">Finished!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Next Steps</div>
+    <div class="next-item">Enroll in 'Advanced AI' <button class="btn-go" onclick="window.location.href='catalog.html'">GO</button></div>
+    <div class="next-item">Start 'SQL Masterclass' <button class="btn-go" onclick="window.location.href='player.html'">GO</button></div>
+    <div class="next-item">Review 'Cloud Computing Fundamentals' <button class="btn-go" onclick="window.location.href='player.html'">GO</button></div>
+  </div>
+</main>
+
+<footer>e-LEARN PLATFORM | <a href="#">Privacy Policy</a> | <a href="#">Help Center</a> | <a href="#">Terms of Service</a></footer>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>e-LEARN Platform – Course Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#2563EB;--blue-dark:#1D4ED8;--blue-light:#DBEAFE;--teal:#0EA5E9;--green:#16A34A;--green-bg:#F0FDF4;--text:#1E293B;--muted:#64748B;--border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;--sidebar:300px}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    /* NAV */
+    nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:54px;flex-shrink:0;z-index:200}
+    .nav-left{display:flex;align-items:center;gap:1.2rem}
+    .nav-brand{font-weight:700;font-size:.95rem;letter-spacing:.04em;text-decoration:none;color:var(--text)}
+    .nav-brand span{color:var(--blue)}
+    .nav-course{font-size:.83rem;color:var(--muted);border-left:1px solid var(--border);padding-left:1.2rem;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .nav-right{display:flex;align-items:center;gap:1.5rem}
+    .nav-right a{text-decoration:none;font-size:.85rem;font-weight:500;color:var(--muted)}
+    .nav-right a:hover{color:var(--text)}
+    .mini-progress{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted)}
+    .mini-bar{width:90px;height:6px;background:var(--border);border-radius:100px;overflow:hidden}
+    .mini-fill{height:100%;background:var(--teal);border-radius:100px;transition:width .5s}
+    /* LAYOUT */
+    .player-wrap{display:flex;flex:1;overflow:hidden}
+    /* SIDEBAR */
+    .sidebar{width:var(--sidebar);min-width:var(--sidebar);background:var(--white);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+    .sidebar-hd{padding:1rem 1.2rem .8rem;border-bottom:1px solid var(--border);font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    .chapter{border-bottom:1px solid var(--border)}
+    .chapter-hd{padding:.85rem 1.2rem;font-size:.86rem;font-weight:600;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;transition:background .15s}
+    .chapter-hd:hover{background:var(--bg)}
+    .ch-arrow{font-size:.68rem;transition:transform .25s;color:var(--muted)}
+    .chapter.open .ch-arrow{transform:rotate(180deg)}
+    .lessons{display:none}
+    .chapter.open .lessons{display:block}
+    .lesson-item{display:flex;align-items:center;gap:.7rem;padding:.58rem 1.2rem .58rem 1.5rem;cursor:pointer;font-size:.82rem;color:var(--muted);transition:background .15s,color .15s;border-left:3px solid transparent}
+    .lesson-item:hover{background:var(--blue-light);color:var(--text)}
+    .lesson-item.active{background:var(--blue-light);color:var(--blue);font-weight:600;border-left-color:var(--blue)}
+    .lesson-item.done{color:var(--green)}
+    .li-icon{font-size:.78rem;min-width:14px}
+    .li-dur{margin-left:auto;font-size:.74rem;color:#94A3B8}
+    /* MAIN */
+    .main-area{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+    /* VIDEO */
+    .video-wrap{background:#0F172A;position:relative;width:100%;aspect-ratio:16/9;max-height:55vh;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .video-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 100%)}
+    .play-btn{position:relative;z-index:2;width:68px;height:68px;background:rgba(255,255,255,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s,background .2s;border:none}
+    .play-btn:hover{transform:scale(1.1);background:#fff}
+    .play-btn svg{width:26px;height:26px;fill:var(--blue);margin-left:4px}
+    .video-label{position:absolute;bottom:1rem;left:1.2rem;color:rgba(255,255,255,.85);font-size:.78rem;z-index:2}
+    .video-label strong{display:block;font-size:.98rem;color:#fff}
+    /* CONTROLS */
+    .controls{background:var(--white);border-bottom:1px solid var(--border);padding:.65rem 1.8rem;display:flex;align-items:center;gap:.7rem;flex-shrink:0}
+    .btn-c{padding:.4rem .85rem;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.81rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text);display:flex;align-items:center;gap:.3rem;transition:all .18s}
+    .btn-c:hover{border-color:var(--blue);color:var(--blue)}
+    .btn-c.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .btn-c.primary:hover{background:var(--blue-dark)}
+    .btn-c.success{background:var(--green-bg);color:var(--green);border-color:#BBF7D0}
+    .c-space{flex:1}
+    .lesson-ctr{font-size:.81rem;color:var(--muted)}
+    /* TABS */
+    .tabs{display:flex;border-bottom:2px solid var(--border);padding:0 1.8rem;background:var(--white);flex-shrink:0}
+    .tab-btn{padding:.72rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;transition:color .2s,border-color .2s}
+    .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+    .tab-panels{padding:1.6rem 1.8rem 3rem;flex:1}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    /* OVERVIEW */
+    .lesson-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:.5rem}
+    .lesson-pills{display:flex;gap:.6rem;margin-bottom:1.1rem;flex-wrap:wrap}
+    .pill{font-size:.77rem;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--border);padding:.2rem .7rem;border-radius:100px}
+    .lesson-body{font-size:.89rem;color:var(--muted);line-height:1.75}
+    .lesson-body p{margin-bottom:.8rem}
+    .lesson-body h3{font-size:.93rem;font-weight:700;color:var(--text);margin:1.1rem 0 .4rem}
+    .lesson-body ul{padding-left:1.4rem}
+    .lesson-body ul li{margin-bottom:.3rem}
+    /* RESOURCES */
+    .res-item{display:flex;align-items:center;gap:.9rem;padding:.85rem;border:1px solid var(--border);border-radius:9px;margin-bottom:.7rem;cursor:pointer;transition:border-color .18s,background .18s}
+    .res-item:hover{border-color:var(--blue);background:var(--blue-light)}
+    .res-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+    .r-pdf{background:#FEE2E2}.r-zip{background:#FEF9C3}.r-link{background:var(--blue-light)}
+    .res-info h4{font-size:.86rem;font-weight:600;color:var(--text)}
+    .res-info p{font-size:.77rem;color:var(--muted)}
+    .res-dl{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--blue)}
+    /* NOTES */
+    .notes-area{width:100%;min-height:150px;border:1.5px solid var(--border);border-radius:9px;padding:.85rem;font-family:'DM Sans',sans-serif;font-size:.87rem;color:var(--text);resize:vertical;outline:none;line-height:1.6;transition:border-color .2s}
+    .notes-area:focus{border-color:var(--blue)}
+    .notes-save{display:flex;justify-content:flex-end;margin-top:.6rem}
+    .btn-save{background:var(--blue);color:#fff;border:none;border-radius:7px;padding:.45rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;transition:background .2s}
+    .btn-save:hover{background:var(--blue-dark)}
+    #toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1E293B;color:#fff;padding:.7rem 1.2rem;border-radius:9px;font-size:.85rem;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:999}
+    #toast.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-left">
+    <a class="nav-brand" href="index.html"><span>e-LEARN</span> PLATFORM</a>
+    <div class="nav-course" id="navTitle">Introduction to Computer Science Principles</div>
+  </div>
+  <div class="nav-right">
+    <div class="mini-progress">
+      Progress
+      <div class="mini-bar"><div class="mini-fill" id="miniBar" style="width:17%"></div></div>
+      <span id="miniPct" style="font-weight:600;color:var(--text)">17%</span>
+    </div>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="catalog.html">Catalog</a>
+    <a href="profile.html">Profile</a>
+  </div>
+</nav>
+
+<div class="player-wrap">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-hd">Course Content</div>
+    <div class="chapter open" id="ch0">
+      <div class="chapter-hd" onclick="toggleCh('ch0')">Chapter 1: Getting Started <span class="ch-arrow">▼</span></div>
+      <div class="lessons">
+        <div class="lesson-item done"   onclick="pick(0)"><span class="li-icon">✓</span> Welcome & Overview <span class="li-dur">3:12</span></div>
+        <div class="lesson-item done"   onclick="pick(1)"><span class="li-icon">✓</span> Setting Up Your Environment <span class="li-dur">8:45</span></div>
+        <div class="lesson-item active" onclick="pick(2)" id="li2"><span class="li-icon">▶</span> What is an Algorithm? <span class="li-dur">12:30</span></div>
+        <div class="lesson-item"        onclick="pick(3)"><span class="li-icon">○</span> Variables & Data Types <span class="li-dur">10:05</span></div>
+      </div>
+    </div>
+    <div class="chapter" id="ch1">
+      <div class="chapter-hd" onclick="toggleCh('ch1')">Chapter 2: Programming Fundamentals <span class="ch-arrow">▼</span></div>
+      <div class="lessons">
+        <div class="lesson-item" onclick="pick(4)"><span class="li-icon">○</span> Control Flow & Loops <span class="li-dur">14:20</span></div>
+        <div class="lesson-item" onclick="pick(5)"><span class="li-icon">○</span> Functions & Scope <span class="li-dur">11:55</span></div>
+        <div class="lesson-item" onclick="pick(6)"><span class="li-icon">○</span> Introduction to Python <span class="li-dur">18:00</span></div>
+      </div>
+    </div>
+    <div class="chapter" id="ch2">
+      <div class="chapter-hd" onclick="toggleCh('ch2')">Chapter 3: Data Structures <span class="ch-arrow">▼</span></div>
+      <div class="lessons">
+        <div class="lesson-item" onclick="pick(7)"><span class="li-icon">○</span> Arrays & Lists <span class="li-dur">9:40</span></div>
+        <div class="lesson-item" onclick="pick(8)"><span class="li-icon">○</span> Stacks & Queues <span class="li-dur">13:15</span></div>
+        <div class="lesson-item" onclick="pick(9)"><span class="li-icon">○</span> Trees & Graphs <span class="li-dur">20:30</span></div>
+      </div>
+    </div>
+    <div class="chapter" id="ch3">
+      <div class="chapter-hd" onclick="toggleCh('ch3')">Chapter 4: Final Project <span class="ch-arrow">▼</span></div>
+      <div class="lessons">
+        <div class="lesson-item" onclick="pick(10)"><span class="li-icon">○</span> Project Briefing <span class="li-dur">5:00</span></div>
+        <div class="lesson-item" onclick="pick(11)"><span class="li-icon">○</span> Submission & Review <span class="li-dur">7:20</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="video-wrap">
+      <div class="video-bg"></div>
+      <button class="play-btn" onclick="toast('▶ Playing: '+lessons[cur].title)">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="video-label">
+        <strong id="vTitle">What is an Algorithm?</strong>
+        <span id="vMeta">Lesson 3 of 12 · 12:30</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-c" onclick="prev()">← Prev</button>
+      <button class="btn-c primary" onclick="toast('▶ Playing...')">▶ Play</button>
+      <button class="btn-c success" id="doneBtn" onclick="markDone()">✓ Mark Complete</button>
+      <div class="c-space"></div>
+      <span class="lesson-ctr" id="ctr">Lesson 3 / 12</span>
+      <button class="btn-c" onclick="next()">Next →</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+      <button class="tab-btn" onclick="switchTab('resources',this)">Resources</button>
+      <button class="tab-btn" onclick="switchTab('notes',this)">My Notes</button>
+    </div>
+
+    <div class="tab-panels">
+      <div class="tab-panel active" id="panel-overview">
+        <h2 class="lesson-title" id="lTitle">What is an Algorithm?</h2>
+        <div class="lesson-pills">
+          <span class="pill">📹 Video · 12:30</span>
+          <span class="pill">Chapter 1</span>
+          <span class="pill">Beginner</span>
+        </div>
+        <div class="lesson-body">
+          <p>An algorithm is a finite, well-defined sequence of instructions that solves a problem or accomplishes a task. Every program ever written is built on algorithms — they are the backbone of computer science.</p>
+          <h3>What you'll learn</h3>
+          <ul>
+            <li>Define an algorithm in plain English and in CS terms</li>
+            <li>Identify common patterns: search, sort, transform</li>
+            <li>Trace through Bubble Sort by hand</li>
+            <li>Understand time complexity at a high level (Big-O preview)</li>
+          </ul>
+          <h3>Key Concepts</h3>
+          <p>Every algorithm must be <strong>correct</strong>, <strong>efficient</strong>, and <strong>unambiguous</strong>. We explore these ideas through Bubble Sort and Binary Search in this lesson.</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-resources">
+        <h3 style="font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem">Lesson Resources</h3>
+        <div class="res-item" onclick="toast('Downloading Algorithms Cheat Sheet.pdf...')">
+          <div class="res-icon r-pdf">📄</div>
+          <div class="res-info"><h4>Algorithms Cheat Sheet</h4><p>PDF · 2.1 MB · Quick reference for all algorithms covered</p></div>
+          <div class="res-dl">Download</div>
+        </div>
+        <div class="res-item" onclick="toast('Downloading Starter Code.zip...')">
+          <div class="res-icon r-zip">📦</div>
+          <div class="res-info"><h4>Starter Code – Python Examples</h4><p>ZIP · 48 KB · Code files used in this lesson</p></div>
+          <div class="res-dl">Download</div>
+        </div>
+        <div class="res-item" onclick="toast('Opening external resource...')">
+          <div class="res-icon r-link">🔗</div>
+          <div class="res-info"><h4>Further Reading – Khan Academy</h4><p>External · Introduction to Algorithms</p></div>
+          <div class="res-dl">Open</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-notes">
+        <h3 style="font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem">My Notes</h3>
+        <textarea class="notes-area" id="notesBox" placeholder="Type your notes for this lesson here..."></textarea>
+        <div class="notes-save">
+          <button class="btn-save" onclick="saveNote()">Save Notes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const lessons=[
+  {title:"Welcome & Overview",          dur:"3:12",  done:true},
+  {title:"Setting Up Your Environment", dur:"8:45",  done:true},
+  {title:"What is an Algorithm?",       dur:"12:30", done:false},
+  {title:"Variables & Data Types",      dur:"10:05", done:false},
+  {title:"Control Flow & Loops",        dur:"14:20", done:false},
+  {title:"Functions & Scope",           dur:"11:55", done:false},
+  {title:"Introduction to Python",      dur:"18:00", done:false},
+  {title:"Arrays & Lists",              dur:"9:40",  done:false},
+  {title:"Stacks & Queues",             dur:"13:15", done:false},
+  {title:"Trees & Graphs",              dur:"20:30", done:false},
+  {title:"Project Briefing",            dur:"5:00",  done:false},
+  {title:"Submission & Review",         dur:"7:20",  done:false},
+];
+let cur=2;
+
+function updateUI(){
+  const l=lessons[cur];
+  document.getElementById('vTitle').textContent=l.title;
+  document.getElementById('vMeta').textContent=`Lesson ${cur+1} of ${lessons.length} · ${l.dur}`;
+  document.getElementById('lTitle').textContent=l.title;
+  document.getElementById('ctr').textContent=`Lesson ${cur+1} / ${lessons.length}`;
+  const db=document.getElementById('doneBtn');
+  db.textContent=l.done?'✓ Completed':'✓ Mark Complete';
+  db.className=l.done?'btn-c success':'btn-c';
+  const done=lessons.filter(x=>x.done).length;
+  const pct=Math.round(done/lessons.length*100);
+  document.getElementById('miniBar').style.width=pct+'%';
+  document.getElementById('miniPct').textContent=pct+'%';
+}
+function pick(i){cur=i;updateUI();toast('Loaded: '+lessons[i].title);}
+function next(){if(cur<lessons.length-1){cur++;updateUI();}else toast('🎉 Last lesson!');}
+function prev(){if(cur>0){cur--;updateUI();}}
+function markDone(){lessons[cur].done=!lessons[cur].done;updateUI();toast(lessons[cur].done?'✅ Lesson complete!':'Marked incomplete.');}
+function toggleCh(id){document.getElementById(id).classList.toggle('open');}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+function saveNote(){const v=document.getElementById('notesBox').value.trim();toast(v?'📝 Notes saved!':'Nothing to save.');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+</script>
+</body>
+</html>

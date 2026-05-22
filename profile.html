@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>e-LEARN Platform – My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#2563EB;--blue-dark:#1D4ED8;--blue-light:#DBEAFE;--teal:#0EA5E9;--green:#16A34A;--green-bg:#F0FDF4;--amber:#D97706;--text:#1E293B;--muted:#64748B;--border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:56px;position:sticky;top:0;z-index:100}
+    .nav-brand{font-weight:700;font-size:1rem;letter-spacing:.04em;text-decoration:none;color:var(--text)}
+    .nav-brand span{color:var(--blue)}
+    .nav-links{display:flex;gap:2rem;align-items:center}
+    .nav-links a{text-decoration:none;font-size:.88rem;font-weight:500;color:var(--muted);transition:color .2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text)}
+    .avatar{width:34px;height:34px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:var(--blue);text-decoration:none}
+    main{flex:1;max-width:1000px;width:100%;margin:0 auto;padding:2.2rem 1.5rem 5rem}
+    /* HERO */
+    .hero{background:linear-gradient(135deg,#1E3A5F 0%,#2563EB 100%);border-radius:16px;padding:2.2rem 2.4rem;color:white;display:flex;align-items:center;gap:2rem;margin-bottom:1.4rem;position:relative;overflow:hidden}
+    .hero::after{content:'🎓';position:absolute;right:2.5rem;top:50%;transform:translateY(-50%);font-size:5rem;opacity:.1;pointer-events:none}
+    .av-lg{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:700;color:white;flex-shrink:0;position:relative}
+    .av-edit{position:absolute;bottom:0;right:0;width:24px;height:24px;background:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;cursor:pointer;color:var(--blue)}
+    .hero-info h1{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700}
+    .hero-info .sub{font-size:.88rem;opacity:.8;margin:.25rem 0 .7rem}
+    .hero-tags{display:flex;gap:.5rem;flex-wrap:wrap}
+    .hero-tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:100px;padding:.2rem .75rem;font-size:.77rem;font-weight:500}
+    .hero-actions{margin-left:auto}
+    .btn-edit-hero{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);border-radius:8px;padding:.5rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;color:white;cursor:pointer;transition:background .2s}
+    .btn-edit-hero:hover{background:rgba(255,255,255,.28)}
+    /* STATS */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.4rem}
+    .stat{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.4rem;text-align:center}
+    .stat-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--blue);line-height:1}
+    .stat-l{font-size:.8rem;color:var(--muted);margin-top:.3rem;font-weight:500}
+    /* GRID */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem}
+    .card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.4rem 1.6rem}
+    .card-title{font-size:.77rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:center}
+    .card-title a{font-size:.77rem;font-weight:600;color:var(--blue);text-decoration:none;letter-spacing:0;text-transform:none}
+    /* ENROLLED */
+    .en-item{display:flex;align-items:center;gap:.85rem;padding:.65rem 0;border-bottom:1px solid var(--border)}
+    .en-item:last-child{border-bottom:none}
+    .en-thumb{width:42px;height:42px;border-radius:8px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+    .en-info{flex:1}
+    .en-info h4{font-size:.86rem;font-weight:600;color:var(--text);margin-bottom:.25rem}
+    .en-bar-row{display:flex;align-items:center;gap:.5rem}
+    .en-bar{flex:1;height:5px;background:var(--border);border-radius:100px;overflow:hidden}
+    .en-fill{height:100%;border-radius:100px;background:var(--teal)}
+    .en-pct{font-size:.75rem;color:var(--muted);min-width:26px;text-align:right}
+    .btn-resume{background:var(--blue-light);color:var(--blue);border:none;border-radius:6px;padding:.28rem .65rem;font-family:'DM Sans',sans-serif;font-size:.74rem;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+    .btn-resume:hover{background:var(--blue);color:#fff}
+    /* BADGES */
+    .badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+    .badge{border:1px solid var(--border);border-radius:10px;padding:.9rem .7rem;text-align:center;transition:border-color .2s,transform .2s;cursor:default}
+    .badge:hover{border-color:var(--blue);transform:translateY(-2px)}
+    .badge.locked{opacity:.4;filter:grayscale(1)}
+    .b-icon{font-size:2rem;margin-bottom:.4rem}
+    .b-name{font-size:.77rem;font-weight:600;color:var(--text);margin-bottom:.15rem}
+    .b-sub{font-size:.7rem;color:var(--muted)}
+    /* INFO FORM */
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    .info-field label{display:block;font-size:.77rem;font-weight:600;color:var(--muted);margin-bottom:.3rem}
+    .info-field input,.info-field select{width:100%;padding:.53rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);background:var(--white);outline:none;transition:border-color .2s}
+    .info-field input:focus,.info-field select:focus{border-color:var(--blue)}
+    .info-field.full{grid-column:1/-1}
+    .form-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem}
+    .btn-cancel{padding:.48rem 1rem;border:1.5px solid var(--border);border-radius:8px;background:var(--white);font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:600;color:var(--muted);cursor:pointer}
+    .btn-save{padding:.48rem 1.2rem;border:none;border-radius:8px;background:var(--blue);color:#fff;font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:600;cursor:pointer;transition:background .2s}
+    .btn-save:hover{background:var(--blue-dark)}
+    /* ACTIVITY */
+    .act-item{display:flex;gap:.85rem;align-items:flex-start;padding:.58rem 0;border-bottom:1px solid var(--border);font-size:.84rem}
+    .act-item:last-child{border-bottom:none}
+    .act-dot{width:10px;height:10px;border-radius:50%;margin-top:.3rem;flex-shrink:0}
+    .d-blue{background:var(--blue)}.d-green{background:var(--green)}.d-amber{background:var(--amber)}
+    .act-text{flex:1;color:var(--text);line-height:1.4}
+    .act-text span{color:var(--muted)}
+    .act-time{font-size:.74rem;color:#94A3B8;white-space:nowrap}
+    footer{text-align:center;padding:1.2rem;font-size:.78rem;color:#94A3B8;border-top:1px solid var(--border);background:var(--white)}
+    footer a{color:#94A3B8;text-decoration:none;margin:0 .3rem}
+    footer a:hover{color:var(--blue)}
+    #toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1E293B;color:#fff;padding:.7rem 1.2rem;border-radius:9px;font-size:.85rem;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:999}
+    #toast.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html"><span>e-LEARN</span> PLATFORM</a>
+  <div class="nav-links">
+    <a href="catalog.html">My Courses</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="catalog.html">Explore</a>
+    <a href="profile.html" class="active">Profile</a>
+    <a href="profile.html" class="avatar">JD</a>
+  </div>
+</nav>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="av-lg">JD<div class="av-edit" onclick="toast('Open photo upload...')">✏️</div></div>
+    <div class="hero-info">
+      <h1>Jamie Doe</h1>
+      <div class="sub">Computer Science Student · Joined Sep 2025</div>
+      <div class="hero-tags">
+        <span class="hero-tag">🏫 University of Tech</span>
+        <span class="hero-tag">📍 New Delhi, India</span>
+        <span class="hero-tag">⭐ 4.8 Rating</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-edit-hero" onclick="toast('Edit mode enabled!')">✏️ Edit Profile</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-n">15</div><div class="stat-l">Courses Enrolled</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--green)">11</div><div class="stat-l">Courses Completed</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--amber)">7</div><div class="stat-l">Badges Earned</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--teal)">248h</div><div class="stat-l">Hours Learned</div></div>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Enrolled Courses <a href="catalog.html">View all →</a></div>
+      <div class="en-item">
+        <div class="en-thumb">💻</div>
+        <div class="en-info"><h4>Advanced Algorithms</h4><div class="en-bar-row"><div class="en-bar"><div class="en-fill" style="width:45%"></div></div><span class="en-pct">45%</span></div></div>
+        <button class="btn-resume" onclick="window.location.href='player.html'">Resume</button>
+      </div>
+      <div class="en-item">
+        <div class="en-thumb">🌐</div>
+        <div class="en-info"><h4>Web Development</h4><div class="en-bar-row"><div class="en-bar"><div class="en-fill" style="width:60%"></div></div><span class="en-pct">60%</span></div></div>
+        <button class="btn-resume" onclick="window.location.href='player.html'">Resume</button>
+      </div>
+      <div class="en-item">
+        <div class="en-thumb">🗄️</div>
+        <div class="en-info"><h4>Database Management</h4><div class="en-bar-row"><div class="en-bar"><div class="en-fill" style="width:15%"></div></div><span class="en-pct">15%</span></div></div>
+        <button class="btn-resume" onclick="window.location.href='player.html'">Resume</button>
+      </div>
+      <div class="en-item">
+        <div class="en-thumb">🤖</div>
+        <div class="en-info"><h4>Intro to Computer Science</h4><div class="en-bar-row"><div class="en-bar"><div class="en-fill" style="width:100%;background:var(--green)"></div></div><span class="en-pct" style="color:var(--green)">✓</span></div></div>
+        <button class="btn-resume" style="background:var(--green-bg);color:var(--green)" onclick="toast('Course complete! 🎉')">Done</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Badges & Achievements</div>
+      <div class="badges-grid">
+        <div class="badge"><div class="b-icon">🏆</div><div class="b-name">Top Learner</div><div class="b-sub">15 courses</div></div>
+        <div class="badge"><div class="b-icon">🐍</div><div class="b-name">Python Pro</div><div class="b-sub">Intro to Python</div></div>
+        <div class="badge"><div class="b-icon">📊</div><div class="b-name">Data Guru</div><div class="b-sub">Data Structures</div></div>
+        <div class="badge"><div class="b-icon">🤖</div><div class="b-name">ML Basics</div><div class="b-sub">Machine Learning</div></div>
+        <div class="badge locked"><div class="b-icon">🔥</div><div class="b-name">Streak Master</div><div class="b-sub">30-day streak</div></div>
+        <div class="badge locked"><div class="b-icon">🎓</div><div class="b-name">Graduate</div><div class="b-sub">Complete all courses</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Personal Information</div>
+      <div class="info-grid">
+        <div class="info-field"><label>First Name</label><input type="text" value="Jamie"/></div>
+        <div class="info-field"><label>Last Name</label><input type="text" value="Doe"/></div>
+        <div class="info-field full"><label>Email Address</label><input type="email" value="jamie.doe@university.edu"/></div>
+        <div class="info-field"><label>University</label><input type="text" value="University of Tech"/></div>
+        <div class="info-field"><label>Field of Study</label>
+          <select><option selected>Computer Science</option><option>Data Science</option><option>Engineering</option><option>Mathematics</option></select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="toast('Changes cancelled.')">Cancel</button>
+        <button class="btn-save" onclick="toast('✅ Profile saved!')">Save Changes</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recent Activity</div>
+      <div class="act-item"><div class="act-dot d-green"></div><div class="act-text">Completed <strong>Introduction to Python</strong> and earned a badge.<br><span>Sep 12, 2026</span></div><div class="act-time">2 days ago</div></div>
+      <div class="act-item"><div class="act-dot d-blue"></div><div class="act-text">Resumed <strong>Advanced Algorithms</strong> – Lesson 5.<br><span>Sep 10, 2026</span></div><div class="act-time">4 days ago</div></div>
+      <div class="act-item"><div class="act-dot d-amber"></div><div class="act-text">Enrolled in <strong>Database Management</strong>.<br><span>Sep 8, 2026</span></div><div class="act-time">6 days ago</div></div>
+      <div class="act-item"><div class="act-dot d-green"></div><div class="act-text">Completed <strong>Data Structures</strong> with 94% score.<br><span>Aug 28, 2026</span></div><div class="act-time">16 days ago</div></div>
+      <div class="act-item"><div class="act-dot d-blue"></div><div class="act-text">Started <strong>Web Development</strong> course.<br><span>Aug 20, 2026</span></div><div class="act-time">24 days ago</div></div>
+      <div class="act-item"><div class="act-dot d-green"></div><div class="act-text">Completed <strong>Machine Learning Basics</strong>.<br><span>Aug 10, 2026</span></div><div class="act-time">1 month ago</div></div>
+    </div>
+  </div>
+</main>
+
+<footer>e-LEARN PLATFORM | <a href="#">Privacy Policy</a> | <a href="#">Help Center</a> | <a href="#">Terms of Service</a></footer>
+<div id="toast"></div>
+<script>
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+</script>
+</body>
+</html>
